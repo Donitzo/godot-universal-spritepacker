@@ -1,4 +1,4 @@
-__version__ = '1.4.1'
+__version__ = '1.4.2'
 __author__  = 'Donitz'
 __license__ = 'MIT'
 __repository__ = 'https://github.com/Donitzo/godot-universal-spritepacker'
@@ -20,7 +20,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from PIL import Image
-from rectpack import newPacker, PackerBFF
+from rectpack import newPacker, PackerBFF, SORT_NONE
 from rectpack.guillotine import GuillotineBssfSas
 from typing import cast, Dict, List, Optional, Tuple, TypedDict
 
@@ -470,8 +470,16 @@ def main() -> None:
     bin_size: int = min(max_side, 2 ** math.ceil(math.log2(math.ceil(math.sqrt(total_area)))))
     bin_count: int = 1
 
+    # Sort sprites so that smaller sprites come in the first atlas
+    sprites.sort(
+        key=lambda sprite: (
+            (sprite['image'].width + padding * 2) *
+            (sprite['image'].height + padding * 2)
+        )
+    )
+
     while True:
-        packer: PackerBFF = newPacker(pack_algo=GuillotineBssfSas, rotation=False)
+        packer: PackerBFF = newPacker(pack_algo=GuillotineBssfSas, rotation=False, sort_algo=SORT_NONE)
         for _ in range(bin_count):
             packer.add_bin(bin_size, bin_size)
 
